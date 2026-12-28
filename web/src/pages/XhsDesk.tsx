@@ -111,7 +111,11 @@ export default function XhsDesk() {
                     <span>{label}</span>
                     <strong>{format(v)}</strong>
                     <small>
-                      {diff == null ? '首次记录' : '较上次 ' + (diff > 0 ? '+' : '') + number(diff)}
+                      {v == null
+                        ? '平台暂未提供'
+                        : diff == null
+                          ? '首次可比值'
+                          : '较上次 ' + (diff > 0 ? '+' : '') + number(diff)}
                     </small>
                   </div>
                 )

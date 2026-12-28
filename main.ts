@@ -6,7 +6,7 @@ import { api } from './src/api/routes.ts'
 
 if (process.argv.includes('--xhs-observation')) {
   const { importDetail } = await import('./src/channels/xiaohongshu/records.ts')
-  await importDetail()
+  await importDetail(process.argv.includes('--target'))
 } else if (process.argv.includes('--xhs-dashboard')) {
   const { xhsDashboard } = await import('./src/api/xiaohongshu.ts')
   xhsDashboard().listen(4312, '127.0.0.1', () =>

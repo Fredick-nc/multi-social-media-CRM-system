@@ -1,10 +1,10 @@
 # 七渠道能力与编辑策略
 
-调研于 2026-12-28。这里区分公开文档、拟议接入和真实账号授权。已通过小红书官方页面核对一个账号及已有笔记数据，未提交应用审核或新笔记，未验证其余平台权限。页面里的「模拟直发」只表示演示路径。
+调研于 2026-12-28。这里区分公开文档、拟议接入和真实账号授权。已通过小红书官方页面完成一次获准的私密图文发布和指标回读。未提交应用审核，未验证其余平台权限。页面里的「模拟直发」只表示演示路径。
 
 |渠道|本地演练|真实接入与验证项|创作和复盘重点|
 |---|---|---|---|
-|小红书|后台确认|[分享开放平台](https://agora.xiaohongshu.com/doc/)介绍客户端分享与唤起发布工具。先交付素材和文案，通过[创作服务平台](https://creator.xiaohongshu.com/)人工发布。[网页助手](xiaohongshu.md)已核对已有笔记数据，新稿待验证。商家工具授权不能推定有通用笔记直发权限。|标题给出场景与结果，竖版首图、分步清单。能拿到数据时比较收藏和有效咨询。|
+|小红书|后台确认|[分享开放平台](https://agora.xiaohongshu.com/doc/)介绍客户端分享与唤起发布工具。先交付素材和文案，通过[创作服务平台](https://creator.xiaohongshu.com/)核对后提交。[网页联调](xiaohongshu.md)已验证一篇新稿的私密权限与指标回读。商家工具授权不能推定有通用笔记直发权限。|标题给出场景与结果，竖版首图、分步清单。能拿到数据时比较收藏和有效咨询。|
 |抖音|模拟直发|[创建视频](https://developer.open-douyin.com/docs/resource/zh-CN/dop/develop/openapi/video-management/douyin/create-video/video-create)需要申请对应发布能力并取得绑定授权，核对 `video.create.bind`。先上传素材再创建作品，审核中的作品不可直接计为公开成功。[特定视频数据](https://developer.open-douyin.com/docs/resource/zh-CN/mini-app/develop/server/basic-abilities/video-id-convert/user-video-data/video-data)是小程序场景示例，需单独核实目标应用的读权限。|先展示结果，再拍过程，短字幕、单一提问。查看公开状态、播放、评论与完播，按实际可读字段展示。|
 |微信公众号|后台确认|先走[公众号后台](https://mp.weixin.qq.com/)。按主体、认证状态、订阅号或服务号核对草稿、发布、群发和统计权限。候选流程为草稿 → 提交 → 查询状态。访问[微信发布说明](https://developers.weixin.qq.com/doc/service/guide/product/publish.html)及[状态查询](https://developers.weixin.qq.com/doc/subscription/api/public/api_freepublish_get.html)未取得可读原文，候选流程仅参考[服务号文档镜像](https://api.catndroid.cn/developers.weixin.qq.com/doc/service/guide/product/publish.html)，须在后台复核。|标题、摘要、封面、图文排版分开维护。发布与向订阅者群发分开审批，关注阅读和表单线索。|
 |微信视频号|后台确认|[视频号助手](https://channels.weixin.qq.com/)可作为官方网页入口。本次未核实适用于此项目的通用后台发布 API。视频号与公众号单独绑定、单独验权。|竖屏口播、原生字幕、明确封面主题。完成后人工登记链接和观察时间，核对转发和咨询。|

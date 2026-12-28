@@ -160,7 +160,12 @@ export function detailObservation(
     saves: parseNumber(cells.get('收藏数') ?? ''),
     shares: parseNumber(cells.get('分享数') ?? ''),
   }
-  if (data.views === null || data.impressions === null) throw new Error('详情尚未就绪，未记录')
+  // New notes can show real-time counts before the daily impressions report.
+  const partial =
+    /^[-—]+$/.test(cells.get('曝光数') ?? '') &&
+    [data.likes, data.comments, data.saves, data.shares].every((n) => n !== null)
+  if (data.views === null || (data.impressions === null && !partial))
+    throw new Error('详情尚未就绪，未记录')
   const unit = (key: string, pattern: RegExp) => {
     const match = cells.get(key)?.match(pattern)
     return match ? Number(match[1]) : null
