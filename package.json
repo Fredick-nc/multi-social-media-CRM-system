@@ -1,0 +1,38 @@
+{
+  "name": "orbit-social-crm",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24.12"
+  },
+  "scripts": {
+    "xhs": "node main.ts --xiaohongshu",
+    "xhs:desk": "node main.ts --xhs-dashboard",
+    "xhs:record": "node main.ts --xhs-observation",
+    "dev": "node --env-file-if-exists=.env main.ts --dev",
+    "start": "node --env-file-if-exists=.env main.ts",
+    "build": "tsc --noEmit && vite build web",
+    "test": "node --test tests/*.test.ts",
+    "test:xhs": "node tests/xhs-browser.mjs",
+    "test:ui": "node tests/browser.mjs",
+    "format": "prettier --write web/src src main.ts tests data/*.ts",
+    "check": "npm run test && npm run build && prettier --check web/src src main.ts tests data/*.ts"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
