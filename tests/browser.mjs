@@ -6,9 +6,10 @@ import express from 'express'
 import { repository } from '../src/agent/state.ts'
 import { api } from '../src/api/routes.ts'
 
-const db = repository(':memory:')
-const app = api(db)
-app.use(express.static('web/dist'))
+const demo = process.argv.includes('--demo')
+const db = demo ? null : repository(':memory:')
+const app = db ? api(db) : express()
+app.use(express.static(demo ? 'dist/orbit-public' : 'web/dist'))
 const server = app.listen(0, '127.0.0.1')
 await once(server, 'listening')
 const url = 'http://127.0.0.1:' + server.address().port
@@ -17,6 +18,11 @@ try {
   browser = await chromium.launch({ channel: 'chrome' })
   const page = await browser.newPage({ viewport: { width: 1440, height: 960 } })
   const errors = []
+  if (demo)
+    page.on('request', (req) => {
+      if (!req.url().startsWith(url + '/') || req.url().includes('/api/') || req.method() !== 'GET')
+        errors.push(req.url())
+    })
   page.on('pageerror', (e) => errors.push(e.message))
   page.setDefaultTimeout(4500)
   const exact = (name) => page.getByRole('button', { name, exact: true })
@@ -31,7 +37,28 @@ try {
   }
   await page.goto(url, { waitUntil: 'networkidle' })
   await page.getByRole('heading', { name: /今日排期/ }).waitFor()
+  if (demo) {
+    await visible('独立演示')
+    assert.equal(await page.getByText('小红书监控').count(), 0)
+    assert.equal(await page.locator('a[href^="http"]').count(), 0)
+  }
+  async function tryCreation() {
+    await exact('新建内容').click()
+    await modal.getByText('创作助手', { exact: false }).first().click()
+    await exact('试用示例').click()
+    await exact('生成初稿').click()
+    await exact('雨天徒步收包，你会怎么做？').click()
+    await modal.getByText(/配图建议/).click()
+    assert.ok(await modal.evaluate((el) => el.scrollWidth <= el.clientWidth))
+    await exact('采用初稿').click()
+    assert.equal(await page.getByLabel('内容标题').inputValue(), '雨天徒步收包，你会怎么做？')
+    assert.match(await page.getByLabel('正文').inputValue(), /防水袋/)
+    page.once('dialog', (d) => d.accept())
+    await close()
+    await modal.waitFor({ state: 'hidden' })
+  }
   await screenshot('overview')
+  await tryCreation()
   await exact('新建内容').click()
   await page.getByLabel('内容标题').fill('周末，去湖边看一场日落')
   await page.getByLabel('正文').fill('带上相机和一杯热茶，在长椅上等最后一束光。')
@@ -131,6 +158,7 @@ try {
     }
   }
   await page.setViewportSize({ width: 390, height: 844 })
+  await tryCreation()
   await exact('展开菜单').click()
   await nav('运营概览')
   await exact('新建内容').click()
@@ -150,5 +178,5 @@ try {
 } finally {
   await browser?.close()
   server.close()
-  db.close()
+  db?.close()
 }

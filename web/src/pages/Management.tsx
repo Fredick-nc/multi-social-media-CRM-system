@@ -185,9 +185,11 @@ export function Accounts() {
                 </div>
                 <p>{c.guidance}</p>
                 <div className="section-head">
-                  <a href={c.url} target="_blank" rel="noreferrer">
-                    官方后台 <ExternalLink size={14} />
-                  </a>
+                  {import.meta.env.MODE !== 'public-demo' && (
+                    <a href={c.url} target="_blank" rel="noreferrer">
+                      官方后台 <ExternalLink size={14} />
+                    </a>
+                  )}
                   <button
                     className="secondary small"
                     onClick={() => open({ type: 'account', account: a })}
@@ -200,7 +202,10 @@ export function Accounts() {
           })}
       </div>
       <p className="muted">
-        这里只保存演示账号的显示名与连接状态。打开官方后台后，请独立登录并核对当前身份。
+        这里只保存演示账号的显示名与连接状态。
+        {import.meta.env.MODE === 'public-demo'
+          ? '请使用虚构信息，所有账号均为模拟。'
+          : '打开官方后台后，请独立登录并核对当前身份。'}
       </p>
     </>
   )

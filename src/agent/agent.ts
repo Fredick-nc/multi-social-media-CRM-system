@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto'
 import {
   channels,
   channelIds,
@@ -47,7 +46,13 @@ export function apply(s: State, cmd: Command, now: number) {
         const a = s.accounts.find((a) => a.id === cmd.id)
         requireThat(a && a.channel === cmd.channel, '无法修改账号所属渠道')
         Object.assign(a, { name, active: cmd.active })
-      } else s.accounts.push({ id: randomUUID(), name, channel: cmd.channel, active: cmd.active })
+      } else
+        s.accounts.push({
+          id: globalThis.crypto.randomUUID(),
+          name,
+          channel: cmd.channel,
+          active: cmd.active,
+        })
       record(
         s,
         now,
@@ -96,7 +101,7 @@ export function apply(s: State, cmd: Command, now: number) {
       if (input.id !== undefined)
         requireThat(old && old.targets.every((t) => t.status === 'draft'), '只能修改草稿')
       const post: Post = {
-        id: old?.id ?? randomUUID(),
+        id: old?.id ?? globalThis.crypto.randomUUID(),
         at,
         cover: input.cover,
         title,
@@ -133,7 +138,7 @@ export function apply(s: State, cmd: Command, now: number) {
         )
         t.status = 'sent'
         t.doneAt = now
-        t.receipt = 'manual-demo-' + randomUUID()
+        t.receipt = 'manual-demo-' + globalThis.crypto.randomUUID()
       }
       record(
         s,
@@ -161,7 +166,7 @@ export function apply(s: State, cmd: Command, now: number) {
           '关联内容尚未在此账号完成发布',
         )
       s.leads.unshift({
-        id: randomUUID(),
+        id: globalThis.crypto.randomUUID(),
         name: field(cmd.name, 40),
         note: field(cmd.note, 500, true),
         postId: cmd.postId,

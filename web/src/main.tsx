@@ -188,10 +188,12 @@ function App() {
             {navigation(['overview', 'posts', 'calendar', 'stats', 'leads'])}
             <h5>管理</h5>
             {navigation(['accounts', 'agent'])}
-            <a href="http://127.0.0.1:4312/xiaohongshu" className="nav-item" title="小红书监控">
-              <img src="/mark.svg" alt="" width="19" />
-              <span>小红书监控</span>
-            </a>
+            {import.meta.env.MODE !== 'public-demo' && (
+              <a href="http://127.0.0.1:4312/xiaohongshu" className="nav-item" title="小红书监控">
+                <img src="/mark.svg" alt="" width="19" />
+                <span>小红书监控</span>
+              </a>
+            )}
           </nav>
           <div className="side-bottom">
             <button className="agent-link" onClick={() => go('agent')}>
@@ -226,8 +228,8 @@ function App() {
               <Menu size={22} />
             </button>
             <h1>{pages[page].label}</h1>
-            <span className="demo-tag" title="仅本机演示，所有渠道和报表均为模拟">
-              演示
+            <span className="demo-tag" title="演示空间仅使用虚构数据，不会真实发布">
+              {import.meta.env.MODE === 'public-demo' ? '独立演示' : '演示'}
             </span>
             <div className="header-actions">
               <button
@@ -303,7 +305,11 @@ function App() {
           ) : (
             <Posts />
           )}
-          <footer>本地演示 · 数据与发布结果均为模拟</footer>
+          <footer>
+            {import.meta.env.MODE === 'public-demo'
+              ? '虚构数据 · 修改仅在当前标签页保存 · 不会真实发布'
+              : '本地演示 · 数据与发布结果均为模拟'}
+          </footer>
         </main>
         {modal && <Dialogs modal={modal} />}
         {message && !modal && (
@@ -316,5 +322,9 @@ function App() {
   )
 }
 createRoot(document.getElementById('root')!).render(
-  location.pathname === '/xiaohongshu' ? <XhsDesk /> : <App />,
+  import.meta.env.MODE !== 'public-demo' && location.pathname === '/xiaohongshu' ? (
+    <XhsDesk />
+  ) : (
+    <App />
+  ),
 )

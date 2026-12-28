@@ -84,6 +84,10 @@ export function sameDay(x: number, y: number) {
   return dateText(x, true) === dateText(y, true)
 }
 export async function request<T>(path: string, body?: unknown): Promise<T> {
+  if (import.meta.env.MODE === 'public-demo') {
+    const { demoRequest } = await import('./demo')
+    return demoRequest(path, body) as T
+  }
   const res = await fetch(
     '/api/' + path,
     body

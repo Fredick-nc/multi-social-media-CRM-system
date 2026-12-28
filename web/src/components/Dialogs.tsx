@@ -51,9 +51,7 @@ function Detail({ id }: { id: string }) {
               </h4>
               <p className="copy">{t.copy || post.body || '正文暂未填写'}</p>
               {t.status === 'manual' && (
-                <p className="notice">
-                  需要在官方后台核对账号并手动操作。本地确认仅用于演练，不会检查或代替真实发布。
-                </p>
+                <p className="notice">模拟确认仅用于演练，不会发布到任何平台。</p>
               )}
               {t.status === 'queued' && (
                 <small>
@@ -89,11 +87,12 @@ function Detail({ id }: { id: string }) {
                     复制文案
                   </button>
                 )}
-                {(t.status === 'manual' || t.status === 'blocked') && (
-                  <a href={c.url} target="_blank" rel="noreferrer">
-                    官方后台 <ExternalLink size={14} />
-                  </a>
-                )}
+                {import.meta.env.MODE !== 'public-demo' &&
+                  (t.status === 'manual' || t.status === 'blocked') && (
+                    <a href={c.url} target="_blank" rel="noreferrer">
+                      官方后台 <ExternalLink size={14} />
+                    </a>
+                  )}
                 {t.status === 'manual' && a.active && (
                   <button
                     disabled={busy}
@@ -199,9 +198,11 @@ function AccountDialog({ account: a, channel: initial }: { account?: Account; ch
               {c.name} · {c.mode === 'manual' ? '后台确认' : '模拟直发'}
             </h4>
             <p>{c.guidance}</p>
-            <a href={c.url} target="_blank" rel="noreferrer">
-              打开官方后台 <ExternalLink size={14} />
-            </a>
+            {import.meta.env.MODE !== 'public-demo' && (
+              <a href={c.url} target="_blank" rel="noreferrer">
+                打开官方后台 <ExternalLink size={14} />
+              </a>
+            )}
           </div>
         </div>
         <div className="dialog-actions">
@@ -370,12 +371,13 @@ export default function Dialogs({ modal: m }: { modal: Modal }) {
             </p>
             <h3>2　安排发布</h3>
             <p>
-              新建内容，选择账号，分别调整文案。确认后可立即演练或按本机时间排期。保持本地服务运行即可调度。
+              新建内容，选择账号，分别调整文案。确认后可立即演练或按本机时间排期。
+              {import.meta.env.MODE === 'public-demo'
+                ? '演示调度仅在标签页打开时运行。'
+                : '保持本地服务运行即可调度。'}
             </p>
             <h3>3　处理待办</h3>
-            <p>
-              需要确认的任务可复制文案、打开官方后台，再模拟登记结果。重连失效账号后，从待办里重试单条任务。
-            </p>
+            <p>需要确认的任务可复制文案，再模拟登记结果。重连失效账号后，从待办里重试单条任务。</p>
             <h3>4　查看结果</h3>
             <p>概览使用独立示例报表。点击内容查看逐账号回执，登记线索并在客户线索中更新阶段。</p>
           </div>
