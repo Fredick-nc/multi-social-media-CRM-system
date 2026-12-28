@@ -175,3 +175,70 @@ dialog::backdrop,
   max-width: 90vw;
   width: max-content;
 }
+
+.creation {
+  border: 1px solid #c9e7df;
+  border-radius: 10px;
+  background: #f4fbf9;
+  min-width: 0;
+}
+.creation-toggle {
+  color: #086e58;
+  font-weight: 550;
+  width: 100%;
+  padding: 11px 13px;
+  justify-content: flex-start;
+}
+.creation-toggle svg:last-child {
+  margin-left: auto;
+}
+.creation-toggle[aria-expanded='true'] svg:last-child {
+  transform: rotate(180deg);
+}
+.creation-fields,
+.creation-result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 0 14px 14px;
+}
+.creation-inputs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) auto;
+  gap: 10px;
+}
+.creation-fields :is(input, textarea, select) {
+  min-width: 0;
+  width: 100%;
+  background: white;
+}
+.creation-fields > button,
+.creation-result > button {
+  justify-self: start;
+}
+.creation-result {
+  border-radius: 8px;
+  background: white;
+  padding: 14px;
+}
+.creation-result p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.creation-result summary {
+  cursor: pointer;
+  color: var(--teal);
+}
+.creation-result details p {
+  margin-top: 8px;
+  line-height: 1.8;
+}
+@media (max-width: 620px) {
+  .creation-inputs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .creation-result .secondary {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

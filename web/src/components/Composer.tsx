@@ -13,10 +13,14 @@ import {
   sameDay,
 } from '../shared'
 import { Dialog, Logo } from './Elements'
+import { Creation } from './Creation'
+import type { Brief } from '../../../src/shared/creation'
+
 const labels = ['湖畔', '徒步', '露营', '森林', '咖啡', '雪山']
 
 export function Composer({ post, day }: { post?: Post; day?: number }) {
   const { open, submit, state, busy } = useWorkspace()
+  const [brief, setBrief] = useState<Brief>({ topic: '', reader: '', facts: '', goal: '收藏' })
   const [title, setTitle] = useState(post?.title ?? '')
   const [body, setBody] = useState(post?.body ?? '')
   const [cover, setCover] = useState<Cover>(post?.cover ?? 'lake')
@@ -93,6 +97,7 @@ export function Composer({ post, day }: { post?: Post; day?: number }) {
       open(action === 'draft' ? null : { type: 'detail', id: post?.id ?? result.posts[0].id })
   }
   const dirty =
+    Boolean(brief.topic || brief.reader || brief.facts) ||
     title !== (post?.title ?? '') ||
     body !== (post?.body ?? '') ||
     cover !== (post?.cover ?? 'lake') ||
@@ -106,6 +111,16 @@ export function Composer({ post, day }: { post?: Post; day?: number }) {
       <div className="dialog-body form-stack" key={String(review)}>
         {!review ? (
           <fieldset disabled={generating || busy} className="form-stack">
+            <Creation
+              brief={brief}
+              onChange={setBrief}
+              replacing={Boolean(title || body)}
+              apply={(heading, text) => {
+                setTitle(heading)
+                setBody(text)
+                setError('')
+              }}
+            />
             <label>
               内容标题
               <input
