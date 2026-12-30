@@ -1,5 +1,7 @@
 # 七渠道能力与编辑策略
 
+面向运营者的逐项步骤和异常处理见[七渠道运营手册](operations.md)。2026-12-30 补充核对了[抖音投稿审核](https://developer.open-douyin.com/docs/resource/zh-CN/dop/develop/openapi/video-management/douyin/create-video/video-create)、[TikTok 自用限制](https://developers.tiktok.com/docs/en/content-sharing-guidelines)、[Facebook 主页排期](https://business-auth.facebook.com/business/learn/lessons/introduction-meta-business-suite)与 [X 自动化规则](https://help.x.com/en/rules-and-policies/x-automation)。X 网页只供本人操作，不以浏览器脚本代替官方接口。公众号和视频号未能从公开入口取得完整官方说明，手册引用操作示例，实际账号仍待核验。
+
 调研于 2026-12-28。这里区分公开文档、拟议接入和真实账号授权。已通过小红书官方页面完成一次获准的私密图文发布和指标回读。未提交应用审核，未验证其余平台权限。页面里的「模拟直发」只表示演示路径。
 
 |渠道|本地演练|真实接入与验证项|创作和复盘重点|

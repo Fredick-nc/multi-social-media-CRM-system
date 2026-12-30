@@ -14,6 +14,8 @@ import {
 } from '../shared'
 import { Dialog, Logo, Badge, PostRow, Empty } from './Elements'
 import { Composer } from './Composer'
+import { ChannelGuide, FollowUp } from './ChannelGuide'
+import { guides } from '../channelGuides'
 import { Tasks } from '../pages/Overview'
 
 function Detail({ id }: { id: string }) {
@@ -69,6 +71,9 @@ function Detail({ id }: { id: string }) {
                   曝光 {t.views === undefined ? '—' : number(t.views)}　互动{' '}
                   {t.reactions === undefined ? '—' : number(t.reactions)}
                 </div>
+              )}
+              {t.status !== 'cancelled' && (
+                <FollowUp channel={a.channel} sent={t.status === 'sent'} />
               )}
               <div className="horizontal wrap">
                 {t.copy && (
@@ -198,11 +203,23 @@ function AccountDialog({ account: a, channel: initial }: { account?: Account; ch
               {c.name} · {c.mode === 'manual' ? '后台确认' : '模拟直发'}
             </h4>
             <p>{c.guidance}</p>
-            {import.meta.env.MODE !== 'public-demo' && (
-              <a href={c.url} target="_blank" rel="noreferrer">
-                打开官方后台 <ExternalLink size={14} />
-              </a>
-            )}
+            <p className="notice">{guides[channel].caution}</p>
+            <div className="horizontal wrap">
+              {a && name === a.name && (
+                <button
+                  type="button"
+                  className="text-button"
+                  onClick={() => open({ type: 'guide', accountId: a.id })}
+                >
+                  运营 SOP <ChevronRight size={14} />
+                </button>
+              )}
+              {import.meta.env.MODE !== 'public-demo' && (
+                <a href={c.url} target="_blank" rel="noreferrer">
+                  打开官方后台 <ExternalLink size={14} />
+                </a>
+              )}
+            </div>
           </div>
         </div>
         <div className="dialog-actions">
@@ -327,8 +344,10 @@ function Find() {
 export default function Dialogs({ modal: m }: { modal: Modal }) {
   const { go } = useWorkspace()
   switch (m.type) {
+    case 'guide':
+      return <ChannelGuide accountId={m.accountId} />
     case 'compose':
-      return <Composer post={m.post} day={m.day} />
+      return <Composer post={m.post} day={m.day} accountId={m.accountId} />
     case 'detail':
       return <Detail id={m.id} />
     case 'account':
@@ -367,7 +386,8 @@ export default function Dialogs({ modal: m }: { modal: Modal }) {
           <div className="dialog-body form-stack">
             <h3>1　添加渠道</h3>
             <p>
-              在渠道账号页给账号起名。同一个平台可添加多个演示账号，真实登录需在各自的官方页面完成。
+              同一个平台可添加多个演示账号。在「渠道账号」打开「运营
+              SOP」，查看发布流程、日常管理和复盘指标，也可以为该账号新建内容。
             </p>
             <h3>2　安排发布</h3>
             <p>

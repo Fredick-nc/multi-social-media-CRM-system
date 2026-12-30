@@ -238,7 +238,9 @@ function App() {
                 aria-label="快速搜索"
                 onClick={() => open({ type: 'search' })}
               >
-                <Search size={20} />
+                <Search size={17} />
+                <span>搜索内容或渠道账号</span>
+                <kbd>⌘ K</kbd>
               </button>
               <button
                 className="icon bell"

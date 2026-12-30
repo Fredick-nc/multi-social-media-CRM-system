@@ -14,17 +14,27 @@ import {
 } from '../shared'
 import { Dialog, Logo } from './Elements'
 import { Creation } from './Creation'
+import { Preflight } from './ChannelGuide'
 import type { Brief } from '../../../src/shared/creation'
 
 const labels = ['湖畔', '徒步', '露营', '森林', '咖啡', '雪山']
 
-export function Composer({ post, day }: { post?: Post; day?: number }) {
+export function Composer({
+  post,
+  day,
+  accountId,
+}: {
+  post?: Post
+  day?: number
+  accountId?: string
+}) {
   const { open, submit, state, busy } = useWorkspace()
   const [brief, setBrief] = useState<Brief>({ topic: '', reader: '', facts: '', goal: '收藏' })
   const [title, setTitle] = useState(post?.title ?? '')
   const [body, setBody] = useState(post?.body ?? '')
   const [cover, setCover] = useState<Cover>(post?.cover ?? 'lake')
-  const [selected, setSelected] = useState(post?.targets.map((t) => t.accountId) ?? [])
+  const initialAccounts = post?.targets.map((t) => t.accountId) ?? (accountId ? [accountId] : [])
+  const [selected, setSelected] = useState(initialAccounts)
   const [copies, setCopies] = useState<Record<string, string>>(
     Object.fromEntries(post?.targets.map((t) => [t.accountId, t.copy]) ?? []),
   )
@@ -101,11 +111,12 @@ export function Composer({ post, day }: { post?: Post; day?: number }) {
     title !== (post?.title ?? '') ||
     body !== (post?.body ?? '') ||
     cover !== (post?.cover ?? 'lake') ||
-    targets.length !== (post?.targets.length ?? 0) ||
-    targets.some((a) => {
-      const previous = post?.targets.find((t) => t.accountId === a.id)
-      return !previous || previous.copy !== (copies[a.id] ?? '')
-    })
+    targets.length !== initialAccounts.length ||
+    targets.some(
+      (a) =>
+        !initialAccounts.includes(a.id) ||
+        (post?.targets.find((t) => t.accountId === a.id)?.copy ?? '') !== (copies[a.id] ?? ''),
+    )
   return (
     <Dialog dirty={dirty} title={review ? '确认渠道版本' : post ? '编辑草稿' : '新建内容'} wide>
       <div className="dialog-body form-stack" key={String(review)}>
@@ -213,6 +224,10 @@ export function Composer({ post, day }: { post?: Post; day?: number }) {
                   rows={Math.min(10, Math.max(4, copies[a.id].split('\n').length))}
                   value={copies[a.id]}
                   onChange={(e) => setCopies({ ...copies, [a.id]: e.target.value })}
+                />
+                <Preflight
+                  key={JSON.stringify([copies[a.id], schedule && when])}
+                  channel={a.channel}
                 />
               </div>
             ))}

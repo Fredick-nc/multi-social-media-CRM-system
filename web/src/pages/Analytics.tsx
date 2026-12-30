@@ -16,28 +16,28 @@ const metrics = [
   {
     label: '总曝光量',
     icon: Eye,
-    color: '#009e7f',
+    color: '#009f7f',
     values: [12840, 18630, 15120, 26740, 21680, 32760, 29380],
     last: [8240, 13130, 12090, 17260, 15840, 21620, 23010],
   },
   {
     label: '总互动量',
     icon: Heart,
-    color: '#537ff5',
+    color: '#327af4',
     values: [1143, 1932, 1432, 1909, 1620, 2587, 2237],
     last: [1310, 1197, 1560, 1330, 1482, 1989, 1873],
   },
   {
     label: '新增粉丝',
     icon: UserRoundPlus,
-    color: '#f3993f',
+    color: '#db7a1b',
     values: [329, 275, 450, 352, 578, 472, 520],
     last: [247, 320, 296, 393, 431, 380, 464],
   },
   {
     label: '发布内容',
     icon: Send,
-    color: '#8b72ed',
+    color: '#118aad',
     values: [3, 7, 4, 5, 3, 6, 4],
     last: [5, 6, 4, 7, 4, 3, 5],
   },
@@ -122,6 +122,9 @@ function Trend({ values, last }: { values: number[]; last: number[] }) {
           <i />
           上期
         </span>
+        <b className={period === 7 ? 'last-reading compact-reading' : 'last-reading'}>
+          {dates[period - 1]} · {number(values[period - 1])}
+        </b>
       </div>
       <div
         className="plot"
@@ -154,7 +157,7 @@ function Trend({ values, last }: { values: number[]; last: number[] }) {
           <path
             d={curve(last, 600, 200, top)}
             fill="none"
-            stroke="#b9c5cd"
+            stroke="#85abcf"
             strokeDasharray="5 6"
             strokeLinecap="round"
             strokeWidth="2"
@@ -173,7 +176,18 @@ function Trend({ values, last }: { values: number[]; last: number[] }) {
           const left = (i * 100) / (period - 1) + '%'
           return (
             <div key={i} className="axis" style={{ left }}>
-              {(period === 7 || active === i) && <i style={{ top: 100 - (v / top) * 100 + '%' }} />}
+              {(period === 7 || active === i || i === period - 1) && (
+                <i style={{ top: 100 - (v / top) * 100 + '%' }} />
+              )}
+              {active === null && period === 7 && i === period - 1 && (
+                <b
+                  aria-hidden="true"
+                  className="latest"
+                  style={{ top: 100 - (v / top) * 100 + '%' }}
+                >
+                  {number(v)}
+                </b>
+              )}
               {(i === period - 1 ||
                 period === 7 ||
                 (i % (period === 14 ? 2 : 5) === 0 && i < period - 2)) && <span>{dates[i]}</span>}
@@ -218,8 +232,8 @@ export default function Analytics({ details = false }: { details?: boolean }) {
               aria-pressed={i === metric}
             >
               <span className="k-label">
-                <span className="tile" style={{ background: m.color + '15', color: m.color }}>
-                  <m.icon size={17} />
+                <span className="tile" style={{ backgroundColor: m.color + '21', color: m.color }}>
+                  <m.icon size={20} />
                 </span>
                 {m.label}
               </span>

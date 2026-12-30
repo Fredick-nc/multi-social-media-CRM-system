@@ -27,7 +27,8 @@ export const pages = {
 }
 export type Page = keyof typeof pages
 export type Modal =
-  | { type: 'compose'; post?: Post; day?: number }
+  | { type: 'compose'; post?: Post; day?: number; accountId?: string }
+  | { type: 'guide'; accountId: string }
   | { type: 'detail'; id: string }
   | { type: 'account'; account?: Account; channel?: Channel }
   | { type: 'lead'; postId?: string; source?: string }

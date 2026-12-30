@@ -29,6 +29,7 @@ import {
   stages,
 } from '../shared'
 import { Empty, Logo, PostRow } from '../components/Elements'
+import { guides } from '../channelGuides'
 
 export function Posts() {
   const { state } = useWorkspace()
@@ -184,7 +185,14 @@ export function Accounts() {
                   <small>{c.mode === 'direct' ? '模拟直发' : '后台确认'}</small>
                 </div>
                 <p>{c.guidance}</p>
-                <div className="section-head">
+                <div className="section-head wrap">
+                  <button
+                    className="text-button guide-link"
+                    aria-label={a.name + ' 运营 SOP'}
+                    onClick={() => open({ type: 'guide', accountId: a.id })}
+                  >
+                    运营 SOP <ChevronRight size={14} />
+                  </button>
                   {import.meta.env.MODE !== 'public-demo' && (
                     <a href={c.url} target="_blank" rel="noreferrer">
                       官方后台 <ExternalLink size={14} />
@@ -321,14 +329,25 @@ export function Agent() {
             : '调度已暂停，恢复后会继续执行到期任务。'}
           本地规则只生成文案和模拟回执，不会向平台发帖。
         </p>
-        <h3>各渠道发布策略</h3>
+        <h3>各渠道运营 SOP</h3>
         {channelIds.map((c) => (
-          <div className="policy" key={c}>
+          <button
+            className="policy"
+            key={c}
+            aria-label={channels[c].name + ' 运营 SOP'}
+            onClick={() =>
+              open({ type: 'guide', accountId: state.accounts.find((a) => a.channel === c)!.id })
+            }
+          >
             <Logo id={c} />
             <b>{channels[c].name}</b>
-            <span>{channels[c].guidance}</span>
-            <small>{channels[c].mode === 'manual' ? '后台确认' : '模拟直发'}</small>
-          </div>
+            <span>
+              {guides[c].format} · {guides[c].desk}
+            </span>
+            <small>
+              {channels[c].mode === 'manual' ? '后台确认' : '模拟直发'} <ChevronRight size={14} />
+            </small>
+          </button>
         ))}
       </section>
       <section className="panel table-panel">

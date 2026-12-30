@@ -82,7 +82,10 @@
   color: var(--body);
 }
 .policy small {
-  text-align: right;
+  display: inline-flex;
+  justify-content: end;
+  align-items: center;
+  gap: 4px;
 }
 h3 + .policy,
 h2 + .event {
@@ -132,8 +135,8 @@ h2 + .event {
   font-size: 13px;
   padding: 12px 15px;
   border-radius: 8px;
-  color: #48635f;
-  background: #f0f8f5;
+  color: #30596b;
+  background: linear-gradient(100deg, #e1effe, #ddf6f4);
 }
 .table-panel > .notice {
   margin: 16px 0 24px;

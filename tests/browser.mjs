@@ -33,7 +33,11 @@ try {
     page.getByText(text, { exact: true }).first().waitFor({ state: 'visible' })
   const screenshot = async (name) => {
     if (process.env.CAPTURE === '1')
-      await page.screenshot({ path: 'design/' + name + '.png', animations: 'disabled' })
+      await page.screenshot({
+        path: 'design/' + name + '.png',
+        animations: 'disabled',
+        fullPage: name === 'mobile',
+      })
   }
   await page.goto(url, { waitUntil: 'networkidle' })
   await page.getByRole('heading', { name: /今日排期/ }).waitFor()
@@ -58,6 +62,34 @@ try {
     await modal.waitFor({ state: 'hidden' })
   }
   await screenshot('overview')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await screenshot('mobile')
+  await page.setViewportSize({ width: 1440, height: 960 })
+  const flows = [
+    ['red', '小红书', '仅自己可见', '处理评论', '封面点击率'],
+    ['douyin', '抖音', '审核中', '巡检作品', '完播率'],
+    ['mp', '微信公众号', '群发通知', '检查发表记录', '阅读人数'],
+    ['wx', '微信视频号', '视频号助手', '巡检动态', '转发'],
+    ['tiktok', 'TikTok', 'Direct Post', '分语言回复', '受众地区'],
+    ['facebook', 'Facebook', '公共主页', '分派咨询', '链接点击'],
+    ['x', 'X', '串帖', '检查串帖完整性', '引用'],
+  ]
+  await nav('Agent 中心')
+  for (const [id, name, warning, action, metric] of flows) {
+    await exact(name + ' 运营 SOP').click()
+    const selector = modal.getByLabel('切换渠道账号')
+    assert.equal(await selector.inputValue(), id)
+    assert.match(await modal.innerText(), new RegExp(warning))
+    if (demo) assert.equal(await modal.locator('a').count(), 0)
+    if (id === 'mp') await screenshot('guide')
+    await exact('日常管理').click()
+    await visible(action)
+    await exact('数据复盘').click()
+    await visible(metric)
+    if (id === 'tiktok') await visible('管理未连接账号')
+    await close()
+  }
+  await nav('运营概览')
   await tryCreation()
   await exact('新建内容').click()
   await page.getByLabel('内容标题').fill('周末，去湖边看一场日落')
@@ -67,6 +99,21 @@ try {
   await exact('生成渠道版本').click()
   await modal.getByText('确认渠道版本').waitFor()
   await screenshot('compose')
+  const checks = modal.locator('.guide-inline')
+  await checks.first().locator('summary').click()
+  await checks.last().locator('summary').click()
+  const firstCheck = checks.first().getByRole('checkbox').first()
+  const otherCheck = checks.last().getByRole('checkbox').first()
+  await firstCheck.check()
+  assert.equal(await otherCheck.isChecked(), false)
+  await otherCheck.check()
+  await modal.getByLabel('山野生活志 文案').fill('小红书新版本')
+  await checks.first().locator('summary').click()
+  assert.equal(await firstCheck.isChecked(), false)
+  assert.equal(await otherCheck.isChecked(), true)
+  await exact('定时发布').click()
+  await checks.last().locator('summary').click()
+  assert.equal(await otherCheck.isChecked(), false)
   page.once('dialog', (d) => d.dismiss())
   await page.keyboard.press('Escape')
   await modal.getByText('确认渠道版本').waitFor()
@@ -84,6 +131,16 @@ try {
   await page.getByLabel('账号显示名').fill('山野小号')
   await exact('添加演示账号').click()
   await visible('山野小号')
+  await exact('山野小号 运营 SOP').click()
+  await exact('为此账号新建内容').click()
+  await visible('已选 1 个')
+  assert.match(await modal.locator('.targets [aria-pressed="true"]').innerText(), /山野小号/)
+  await close()
+  await exact('添加账号').click()
+  const longAccount = '测试用长账号'.repeat(6)
+  await page.getByLabel('账号显示名').fill(longAccount)
+  await exact('添加演示账号').click()
+  await visible(longAccount)
   await nav('运营概览')
   await exact('新建内容').click()
   await exact('生成渠道版本').click()
@@ -104,8 +161,11 @@ try {
   await exact('确认模拟发布').click()
   await modal.getByText('待确认', { exact: true }).waitFor()
   await modal.getByText('已发布', { exact: true }).waitFor()
+  await modal.getByText('发布与核验').click()
+  await modal.getByText(/分析详情记录笔记 ID/).waitFor()
   await exact('模拟确认完成').click()
   await modal.getByText('待确认', { exact: true }).waitFor({ state: 'hidden' })
+  await modal.getByText('封面点击率', { exact: true }).waitFor()
   await modal.getByText('登记线索', { exact: true }).first().click()
   await page.getByLabel('姓名或昵称').fill('访客一')
   await exact('保存线索').click()
@@ -148,13 +208,34 @@ try {
   console.log(
     'PASS desktop: account, validation, custom draft, dispatch, CRM attribution, scheduler, calendar, search',
   )
-  for (const width of [1024, 390, 320]) {
+  for (const width of [1190, 1060, 1024, 910, 390, 320]) {
     await page.setViewportSize({ width, height: 844 })
     for (const route of ['overview', 'posts', 'calendar', 'stats', 'leads', 'accounts', 'agent']) {
       await page.goto(url + '/#' + route)
       await page.waitForTimeout(90)
       const scroll = await page.evaluate(() => document.documentElement.scrollWidth)
       assert.ok(scroll <= width, route + ' overflows at ' + width + ' by ' + (scroll - width))
+      if (route === 'agent') {
+        await exact('微信视频号 运营 SOP').click()
+        await modal.getByLabel('切换渠道账号').selectOption('mp')
+        await visible('单独确认群发通知')
+        for (const section of ['发布流程', '日常管理', '数据复盘']) {
+          await exact(section).click()
+          assert.ok(
+            await modal.locator('.dialog-body').evaluate((el) => el.scrollWidth <= el.clientWidth),
+            section + ' overflows at ' + width,
+          )
+        }
+        await close()
+      }
+      if (route === 'accounts' && width === 320) {
+        await exact(longAccount + ' 运营 SOP').click()
+        assert.ok(await modal.evaluate((el) => el.scrollWidth <= el.clientWidth))
+        await modal.getByLabel('切换渠道账号').selectOption('mp')
+        await exact('为此账号新建内容').click()
+        assert.match(await modal.locator('.targets [aria-pressed="true"]').innerText(), /山野来信/)
+        await close()
+      }
     }
   }
   await page.setViewportSize({ width: 390, height: 844 })
@@ -174,7 +255,9 @@ try {
   await modal.getByText('待确认', { exact: true }).waitFor({ state: 'hidden' })
   await close()
   assert.deepEqual(errors, [])
-  console.log('PASS responsive: 7 routes × 3 widths, mobile compose and manual confirmation')
+  console.log(
+    'PASS responsive: 7 routes × 6 widths, channel guides, preflight isolation, mobile compose and manual confirmation',
+  )
 } finally {
   await browser?.close()
   server.close()

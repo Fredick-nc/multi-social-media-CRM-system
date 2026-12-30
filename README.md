@@ -2,7 +2,7 @@
 
 面向个人创作者的多账号内容运营与线索管理原型。默认打开运营概览，集中查看渠道表现、今日排期和待办。在本地完成一稿多发演练、逐账号确认、异常恢复和线索跟进。
 
-[体验独立演示版](https://orbit.aurocenix.com/) · [自动创作设计](docs/creation.md) · [构建与部署](docs/demo.md)
+[体验独立演示版](https://orbit.aurocenix.com/) · [七渠道运营手册](docs/operations.md) · [自动创作设计](docs/creation.md) · [构建与部署](docs/demo.md)
 
 **公开演示使用虚构数据。** 账号、报表、排期与投递全部模拟。创作助手用本地模板生成可编辑初稿与配图建议，尚未接入大模型和自动生图。演示修改只保存在当前浏览器标签页。请使用虚构资料。
 
@@ -12,7 +12,9 @@
 
 ![运营概览](design/overview.png)
 
-[查看手机布局](design/mobile.png) · [查看多账号改稿](design/compose.png)
+[查看手机布局](design/mobile.png) · [查看多账号改稿](design/compose.png) · [查看渠道 SOP](design/guide.png)
+
+从「渠道账号 → 运营 SOP」或「Agent 中心 → 各渠道运营 SOP」查看发布、管理和复盘。选择「为此账号新建内容」带入当前账号，生成渠道版本后展开每个账号的「发布前检查」。这些勾选仅用于本次自查。已模拟完成的内容可在发布详情中查看建议复盘指标。
 
 ## 小红书实测看板
 
